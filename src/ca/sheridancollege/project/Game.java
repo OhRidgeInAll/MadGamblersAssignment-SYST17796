@@ -13,6 +13,8 @@ import java.util.ArrayList;
  *
  * @author dancye
  * @author Paul Bonenfant Jan 2020
+ * @author Mad Gamblers
+ * @author Garrett Holland
  */
 public abstract class Game {
 
