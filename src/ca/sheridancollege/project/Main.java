@@ -1,7 +1,7 @@
 package ca.sheridancollege.project;
 
 import java.util.Scanner;
-import ca.sheridancollege.project.jframe.Window;
+import ca.sheridancollege.project.jframe.WindowManager;
 
 /**
  * Initial skeleton for gameLoop
@@ -16,7 +16,7 @@ public class Main {
     private static final Scanner SCANNER = new Scanner(System.in);
 
     public static void main(String[] args) {
-        Window.OpenWindow(); // temp test code
+        WindowManager.getInstance().openWindow(); // temp test code
 
         boolean playAgain = true;
 
