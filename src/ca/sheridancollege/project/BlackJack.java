@@ -6,6 +6,7 @@ package ca.sheridancollege.project;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Scanner;
 
 /*
  * Master class - This is the blackjack table
@@ -32,6 +33,8 @@ public class BlackJack extends Game {
     private PlayerAction lastAction;
     private boolean doubledDown;
     private boolean holeCardHidden;
+    
+    private double wager;
 
     public BlackJack() {
         super("Blackjack");
@@ -140,6 +143,13 @@ public class BlackJack extends Game {
         lastAction = PlayerAction.STAND;
         transitionTo(RoundPhase.DEALER_TURN);
     }
+    
+    public boolean canDoubleWager (){
+        if (player.getBalance() >= wager*2) {
+            return true;
+        }
+        return false;
+    }
 
     public void playerDoubleDown() {
         requirePlayerTurn();
@@ -147,12 +157,12 @@ public class BlackJack extends Game {
             throw new IllegalStateException(
                     "Double down is only available on the first action of a hand.");
         }
-        if (!player.canDoubleWager()) {
+        if (!canDoubleWager()) {
             throw new IllegalStateException(
                     "Seems you're a little short on cash.");
         }
 
-        player.doubleWager();
+        wager *= 2;
         playerHand.addCard(deck.draw());
         doubledDown = true;
         lastAction = PlayerAction.DOUBLE_DOWN;
@@ -175,7 +185,7 @@ public class BlackJack extends Game {
         List<PlayerAction> actions = new ArrayList<>();
         actions.add(PlayerAction.HIT);
         actions.add(PlayerAction.STAND);
-        if (isFirstAction() && player.canDoubleWager()) {
+        if (isFirstAction() && canDoubleWager()) {
             actions.add(PlayerAction.DOUBLE_DOWN);
         }
         return Collections.unmodifiableList(actions);
@@ -198,8 +208,33 @@ public class BlackJack extends Game {
      */
     @Override
     public void play() {
-        throw new UnsupportedOperationException(
-                "TODO(Adam): seat players, take wagers and loop hands.");
+        // LUCAS TODO: Implement title screen and inputs and all that such
+         
+        Scanner SCANNER = new Scanner(System.in);
+        
+        System.out.println("\nEnter player name: ");
+        String name = SCANNER.nextLine();
+        player = new Profile(name);
+        
+        boolean done = false;
+        
+        while (done != true) {
+            System.out.println("\nCurrent profile balance: " + player.getBalance());
+
+            System.out.println("\nEnter wager (as floating point): ");
+            wager = SCANNER.nextDouble();
+            
+            // Dealing and displaying cards
+            startHand(player);
+            
+            
+            
+            List<PlayerAction> actions = getAvailableActions();
+            
+            
+        }
+        
+        SCANNER.close();
     }
 
     /**
