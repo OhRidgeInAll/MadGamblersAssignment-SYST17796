@@ -39,7 +39,6 @@ public class Button extends JComponent implements MouseListener {
         this.y = y;
         this.color = color;
         
-        WindowManager.getContainer().add(this);
         this.addMouseListener(this); // Legendary line of code
     }
     
@@ -57,7 +56,6 @@ public class Button extends JComponent implements MouseListener {
     
     @Override
     public void mouseClicked(MouseEvent e) {
-        
         if (isMouseOverElement(e)) {
             onClickOperation.run();
             if (DEBUG_LOGGING) { System.out.println("Button Click Recognized"); }

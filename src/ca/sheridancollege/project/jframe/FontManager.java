@@ -77,11 +77,6 @@ public class FontManager {
         WindowManager.getContainer().add(label);
     }
     
-    // TODO: Custom font loading
-    public static Font loadFont(){
-        return new Font("null", 0, 0);
-    }
-    
     // Making it a Singleton
     public static FontManager getInstance() {
         if (instance == null) {

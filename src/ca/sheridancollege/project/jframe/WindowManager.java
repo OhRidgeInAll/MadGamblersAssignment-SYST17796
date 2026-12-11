@@ -44,6 +44,10 @@ public class WindowManager {
         return window.getContentPane();
     }
     
+    public static JFrame getWindow() {
+        return window;
+    }
+    
     public static void changeScene(String newScene) {
         
         switch (newScene) {
@@ -51,21 +55,40 @@ public class WindowManager {
             case "MAIN":
             case "MAIN_MENU":
                 setupMainMenu();
+                
+            case "GAME":
+                setupGameScreen();
         }
     }
     
     // Going to the main menu
     private static void setupMainMenu() {
-        // Perhaps you could call something like Game.Reset() here?
-        // Clear scores and whatnot.
-        
-        // Create a Start Button
-        Button startButton = new Button (
-            // Size, Location, Text, Color, Function
-            120, 80, 50, 50, "Start Video Game", Color.RED, () -> 
-            { 
-                System.out.println("TEST"); 
+        JPanel mainPane = new JPanel();
+        mainPane.setLayout(new BoxLayout(mainPane, BoxLayout.Y_AXIS));
+
+        Button startButton = new Button(120, 80, 50, 50, "Start", Color.GREEN,
+            () -> {
+                System.out.println("Start-Test");
             }
         );
+
+        Button exitButton = new Button(120, 80, 50, 60, "Exit", Color.RED,
+            () -> {
+                System.exit(0);
+            }
+        );
+
+        mainPane.add(startButton);
+        mainPane.add(exitButton);
+
+        window.setContentPane(mainPane);
+        window.revalidate();
+        window.repaint();
     }
+    
+    // Starting the main game
+    private static void setupGameScreen() {
+        
+    }
+
 }
