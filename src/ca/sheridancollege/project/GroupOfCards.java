@@ -23,8 +23,43 @@ public class GroupOfCards {
 
     public GroupOfCards(int size) {
         this.size = size;
+        this.cards = new ArrayList<>();
+    }
+    
+     // Generate a standard 52-card Blackjack deck
+    public void generateDeck() {
+
+        cards.clear();
+
+        for (BlackJackCard.Suit suit : BlackJackCard.Suit.values()) {
+
+            for (BlackJackCard.Rank rank : BlackJackCard.Rank.values()) {
+
+                BlackJackCard card = new BlackJackCard(suit, rank);
+
+                addCard(card);
+            }
+        }
+    }
+    
+    // Add a card to the deck
+    public void addCard(Card card) {
+
+        if (card != null && cards.size() < size) {
+            cards.add(card);
+        }
     }
 
+    // Remove and return the top card
+    public Card removeCard() {
+
+        if (cards.isEmpty()) {
+            return null;
+        }
+
+        return cards.remove(0);
+    }
+    
     /**
      * A method that will get the group of cards as an ArrayList
      *
