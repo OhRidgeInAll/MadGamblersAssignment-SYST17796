@@ -5,6 +5,8 @@
 package ca.sheridancollege.project.jframe;
 
 import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -39,40 +41,55 @@ public class Button extends JComponent implements MouseListener {
         this.y = y;
         this.color = color;
         
+        setBounds(x, y, width, height);
+        
         this.addMouseListener(this); // Legendary line of code
     }
     
     // Make our button colored & visible on the screen.
     @Override
-    public void paintComponent(Graphics g) {
+    protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        
+        FontMetrics fm = g.getFontMetrics();
+
+        // BG
         g.setColor(color);
-        g.drawRect(x, y, width, height);
-        g.fillRect(x, y, width, height);
-        
-        FontManager.getInstance().displayText(x, y, width, height, displayText, color, FontManager.FONTS.getFirst());
+        g.fillRect(0, 0, getWidth(), getHeight());
+
+        g.setColor(Color.BLACK);
+        g.drawRect(0, 0, getWidth() - 1, getHeight() - 1);
+
+        // Set Button Text
+        g.setColor(Color.BLACK);
+
+        Font font = FontManager.FONTS.get(0).deriveFont(18f);
+        g.setFont(font);
+
+        int textX = (getWidth() - fm.stringWidth(displayText)) / 2;
+        int textY = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+
+        g.drawString(displayText, textX, textY);
     }
     
     @Override
     public void mouseClicked(MouseEvent e) {
-        if (isMouseOverElement(e)) {
-            onClickOperation.run();
-            if (DEBUG_LOGGING) { System.out.println("Button Click Recognized"); }
-        }
+        onClickOperation.run();
+        if (DEBUG_LOGGING) { System.out.println("Button Click Recognized"); }
     }
     
-    // Returns whether or not the mouse is actually over the button or not.
-    private boolean isMouseOverElement(MouseEvent e) {
-        if (e.getX() > x && e.getX() < x + width) {
-            
-            // Check if its within on the Y-Axis
-            if (e.getY() > y && e.getY() < y + height) {
-                return true;
-            }
-        }
-        return false;
-    }
+//    // Returns whether or not the mouse is actually over the button or not.
+//    // Un-used now, because after re-working my code to use Swing instead of fully relying on JFrame
+//    // the mouseClicked event now works PROPERLY and has actually been doing that the whole time.
+//    private boolean isMouseOverElement(MouseEvent e) {
+//        if (e.getX() > x && e.getX() < x + width) {
+//            
+//            // Check if its within on the Y-Axis
+//            if (e.getY() > y && e.getY() < y + height) {
+//                return true;
+//            }
+//        }
+//        return false;
+//    }
     
     // Ignored methods
     @Override public void mouseEntered(MouseEvent e) { }

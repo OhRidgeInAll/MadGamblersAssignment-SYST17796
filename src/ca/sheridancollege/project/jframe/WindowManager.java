@@ -49,31 +49,37 @@ public class WindowManager {
     }
     
     public static void changeScene(String newScene) {
+        clearWindow();
         
         switch (newScene) {
             default:
             case "MAIN":
             case "MAIN_MENU":
                 setupMainMenu();
+                break;
                 
             case "GAME":
                 setupGameScreen();
+                break;
         }
     }
     
     // Going to the main menu
     private static void setupMainMenu() {
         JPanel mainPane = new JPanel();
-        mainPane.setLayout(new BoxLayout(mainPane, BoxLayout.Y_AXIS));
+        mainPane.setLayout(null);
 
-        Button startButton = new Button(120, 80, 50, 50, "Start", Color.GREEN,
+        Button startButton = new Button(
+            120, 50, 120, 80, "Start", Color.GREEN,
             () -> {
                 System.out.println("Start-Test");
             }
         );
 
-        Button exitButton = new Button(120, 80, 50, 60, "Exit", Color.RED,
+        Button exitButton = new Button(
+            120, 50, 120, 150, "Exit", Color.RED,
             () -> {
+                clearWindow();
                 System.exit(0);
             }
         );
@@ -82,13 +88,29 @@ public class WindowManager {
         mainPane.add(exitButton);
 
         window.setContentPane(mainPane);
+
+        window.revalidate();
+        window.repaint();
+    }
+    
+    // Wipes everything from the screen.
+    public static void clearWindow() {
+        window.getContentPane().removeAll();
         window.revalidate();
         window.repaint();
     }
     
     // Starting the main game
     private static void setupGameScreen() {
+        JPanel gamePane = new JPanel();
+        gamePane.setLayout(null);
         
+        // ...
+        
+        window.setContentPane(gamePane);
+
+        window.revalidate();
+        window.repaint();
     }
 
 }
