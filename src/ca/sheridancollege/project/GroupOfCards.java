@@ -18,7 +18,7 @@ import java.util.Collections;
 public class GroupOfCards {
 
     //The group of cards, stored in an ArrayList
-    private ArrayList<Card> cards;
+    private final ArrayList<BlackJackCard> cards;
     private int size;//the size of the grouping
 
     public GroupOfCards(int size) {
@@ -43,7 +43,7 @@ public class GroupOfCards {
     }
     
     // Add a card to the deck
-    public void addCard(Card card) {
+    public void addCard(BlackJackCard card) {
 
         if (card != null && cards.size() < size) {
             cards.add(card);
@@ -51,13 +51,42 @@ public class GroupOfCards {
     }
 
     // Remove and return the top card
-    public Card removeCard() {
+    public BlackJackCard draw() {
 
         if (cards.isEmpty()) {
             return null;
         }
-
         return cards.remove(0);
+    }
+    
+    //missing functionality added - Garrett
+    public int getTotal() {
+
+        int total = 0;
+        int aces = 0;
+
+        for (Card card : cards) {
+
+            BlackJackCard blackJackCard = (BlackJackCard) card;
+            total += blackJackCard.getValue();
+
+            if (blackJackCard.isAce()) {
+                aces++;
+            }
+        }
+
+        while (total > 21 && aces > 0) {
+            total -= 10;
+            aces--;
+        }
+
+        return total;
+    }
+
+    //missing functionality added - Garrett
+    public boolean isBust() {
+
+        return getTotal() > 21;
     }
     
     /**
@@ -65,7 +94,7 @@ public class GroupOfCards {
      *
      * @return the group of cards.
      */
-    public ArrayList<Card> getCards() {
+    public ArrayList<BlackJackCard> getCards() {
         return cards;
     }
 

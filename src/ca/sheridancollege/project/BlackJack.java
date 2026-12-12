@@ -25,9 +25,9 @@ public class BlackJack extends Game {
     public static final int OPENING_HAND_SIZE = 2;
     public static final int BLACKJACK_TOTAL = 21;
 
-    private Deck deck;
-    private Hand playerHand;
-    private Hand dealerHand;
+    private GroupOfCards deck;
+    private GroupOfCards playerHand;
+    private GroupOfCards dealerHand;
     private Profile player;
     private RoundPhase phase;
     private PlayerAction lastAction;
@@ -50,11 +50,11 @@ public class BlackJack extends Game {
         return player;
     }
 
-    public Hand getPlayerHand() {
+    public GroupOfCards getPlayerHand() {
         return playerHand;
     }
 
-    public Hand getDealerHand() {
+    public GroupOfCards getDealerHand() {
         return dealerHand;
     }
 
@@ -88,19 +88,19 @@ public class BlackJack extends Game {
     public boolean isPlayerBlackjack() {
         return playerHand != null && isNaturalBlackjack(playerHand);
     }
-
+    
+    public boolean isDealerBlackjack() {
+        return dealerHand != null && isNaturalBlackjack(dealerHand);
+    }
+    
     /**
      * Dealer policy: hit on 16 or less, stand on 17 or more (UC 6.1, 6.2).
      */
-    public static boolean dealerShouldHit(int total) {
-        return total < DEALER_STAND_TOTAL;
-    }
-
     public boolean dealerShouldHit() {
         if (dealerHand == null) {
             throw new IllegalStateException("The dealer has no hand yet.");
         }
-        return dealerShouldHit(dealerHand.getTotal());
+        return (dealerHand.getTotal() < DEALER_STAND_TOTAL);
     }
 
     public void startHand(Profile player) {
@@ -115,7 +115,7 @@ public class BlackJack extends Game {
         clearTable();
         this.player = player;
         transitionTo(RoundPhase.DEALING);
-
+        
         for (int dealt = 0; dealt < OPENING_HAND_SIZE; dealt++) {
             playerHand.addCard(deck.draw());
             dealerHand.addCard(deck.draw());
@@ -130,8 +130,11 @@ public class BlackJack extends Game {
 
     public void playerHit() {
         requirePlayerTurn();
+        playerHand.setSize(playerHand.getSize() + 1);
         playerHand.addCard(deck.draw());
         lastAction = PlayerAction.HIT;
+        System.out.println("\n\nYour hand:");
+        System.out.println(getPlayerHand().getCards());
 
         if (playerHand.isBust()) {
             settle();
@@ -145,10 +148,7 @@ public class BlackJack extends Game {
     }
     
     public boolean canDoubleWager (){
-        if (player.getBalance() >= wager*2) {
-            return true;
-        }
-        return false;
+        return ( player.getBalance() >= wager*2 );
     }
 
     public void playerDoubleDown() {
@@ -190,11 +190,56 @@ public class BlackJack extends Game {
         }
         return Collections.unmodifiableList(actions);
     }
+    
+    public boolean getChoiceAndExecute(List<PlayerAction> actions, Scanner SCANNER){
+        
+        boolean hit_valid = false;
+        boolean stand_valid = false;
+        boolean dd_valid = false;
+        
+        System.out.println("\nSELECT CHOICE:");
+        
+        if ( actions.contains(PlayerAction.HIT ) ) {
+            System.out.println("H - Hit");
+            hit_valid = true;
+        }
+        
+        if ( actions.contains(PlayerAction.STAND ) ) {
+            System.out.println("S - Stand");
+            stand_valid = true;
+        }
+        
+        if ( actions.contains(PlayerAction.DOUBLE_DOWN) ) {
+            System.out.println("D - Double Down");
+            dd_valid = true;
+        }
+        System.out.println("");
+   
+        while (true) {
+            System.out.println("Enter choice:");
+            String choice = SCANNER.nextLine().toLowerCase();
+
+            if ( choice.equals("h") && hit_valid == true) {
+                playerHit();
+                return false;
+            } else if ( choice.equals("s") && stand_valid == true) {
+                playerStand();
+                return true;
+            } else if ( choice.equals("d") && dd_valid == true) {
+                playerDoubleDown();
+                return false;
+            } else {
+                System.out.println("Invalid choice. Try again.");
+            }
+        }
+            
+    }
 
     public void clearTable() {
-        playerHand = new Hand();
-        dealerHand = new Hand();
-        deck = new Deck();
+        playerHand = new GroupOfCards(2);
+        dealerHand = new GroupOfCards(2);
+        deck = new GroupOfCards(52);
+        deck.generateDeck();
         deck.shuffle();
         lastAction = null;
         doubledDown = false;
@@ -217,34 +262,83 @@ public class BlackJack extends Game {
         player = new Profile(name);
         
         boolean done = false;
-        
         while (done != true) {
-            System.out.println("\nCurrent profile balance: " + player.getBalance());
-
-            System.out.println("\nEnter wager (as floating point): ");
-            wager = SCANNER.nextDouble();
             
+            //Getting bets
+            System.out.println("\nCurrent profile balance: " + player.getBalance());
+            System.out.println("Enter wager (as floating point): ");
+            wager = SCANNER.nextDouble();
             // Dealing and displaying cards
             startHand(player);
             
+            // Printing hand 
+            System.out.println("\n\nYour hand:");
+            System.out.println(getPlayerHand().getCards());
+            if (isNaturalBlackjack(getPlayerHand())) {
+                settle();
+                declareWinner();
+            } else {
             
-            
-            List<PlayerAction> actions = getAvailableActions();
-            
-            
+                System.out.println("\nDealers hand:");
+                System.out.println(getDealerHand().getCards().get(0));
+                
+                boolean isStanding = false;
+                while ( isStanding == false ) {
+                    if ( playerHand.isBust() || isPlayerBlackjack()) {
+                        isStanding = true;
+                    } else {
+                        // Getting the availble actions a user can make, printing them, 
+                        // getting user input, and executing the choice made
+                        List<PlayerAction> actions = getAvailableActions();
+                        isStanding = getChoiceAndExecute(actions, SCANNER);
+                    }
+                }
+                
+                // Deal remaining dealer cards
+                phase = RoundPhase.DEALER_TURN;
+                System.out.println("Dealer hand before:");
+                System.out.println(getDealerHand().getCards());
+                while (dealerShouldHit()) {
+                    dealerHand.setSize(playerHand.getSize() + 1);
+                    dealerHand.addCard(deck.draw());
+                }
+                System.out.println("\n\nDealer hand after draws:");
+                System.out.println(getDealerHand().getCards());
+                
+                settle();
+                declareWinner();
+            }
+            System.out.println("\nPlay again? (Y/N): ");
+            String yn = SCANNER.nextLine();
+            if ( yn.equals("y") ) {
+                done = false;
+                phase = RoundPhase.TABLE_READY;
+            } else {
+                done = true;
+            }
         }
-        
         SCANNER.close();
     }
 
-    /**
-     * TODO(ADAM): compare the hands and pay out win/loss/push (UC 7.1 - 7.3).
-     * By the time this runs the phase is SETTLING and the hole card is shown.
-     */
+
     @Override
     public void declareWinner() {
-        throw new UnsupportedOperationException(
-                "TODO(Adam): compare hands and pay out win/loss/push.");
+        if ( playerHand.isBust()) {
+            player.setBalance(player.getBalance() - wager);
+            System.out.println("The dealer wins!\nLost: " + wager
+                    + "\nNew total: " + player.getBalance());
+        }
+        else if ( isPlayerBlackjack() ||
+             dealerHand.getTotal() < playerHand.getTotal() 
+            ){
+            player.setBalance(player.getBalance() + wager);
+            System.out.println("The player wins!\nWon " + wager 
+                    + "\nNew total: " + player.getBalance());
+        } else {
+            player.setBalance(player.getBalance() - wager);
+            System.out.println("The dealer wins!\nLost: " + wager
+                    + "\nNew total: " + player.getBalance()); 
+        } 
     }
 
     private boolean isFirstAction() {
@@ -258,7 +352,7 @@ public class BlackJack extends Game {
         transitionTo(RoundPhase.SETTLING);
     }
 
-    private static boolean isNaturalBlackjack(Hand hand) {
+    private static boolean isNaturalBlackjack(GroupOfCards hand) {
         return hand.getTotal() == BLACKJACK_TOTAL
                 && hand.getCards().size() == OPENING_HAND_SIZE;
     }
