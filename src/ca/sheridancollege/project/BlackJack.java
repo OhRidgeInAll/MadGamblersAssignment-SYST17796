@@ -57,6 +57,7 @@ public class BlackJack extends Game {
     }
     
     public void setActive(boolean activeness) {
+        if (activeness == false) { transitionTo(RoundPhase.ROUND_OVER); }
         this.active = activeness;
     }
     
@@ -176,6 +177,8 @@ public class BlackJack extends Game {
         requirePlayerTurn();
         lastAction = PlayerAction.STAND;
         transitionTo(RoundPhase.DEALER_TURN);
+        
+        this.playDealersTurn();
     }
     
     public boolean canDoubleWager (){
@@ -360,7 +363,7 @@ public class BlackJack extends Game {
         int antiStall = 0;
         
         while (dealerShouldHit()) {
-            dealerHand.setSize(playerHand.getSize() + 1);
+            dealerHand.setSize(dealerHand.getSize() + 1);
             dealerHand.addCard(deck.draw());
             
             antiStall++;
@@ -380,7 +383,6 @@ public class BlackJack extends Game {
     @Override
     public String declareWinner() {
         setActive(false);
-        transitionTo(RoundPhase.ROUND_OVER);
 
         if ( playerHand.isBust()) {
             player.setBalance(player.getBalance() - wager);
@@ -418,12 +420,9 @@ public class BlackJack extends Game {
     }
 
     // hands only run forward, so a backwards move is a bug
-    private void transitionTo(RoundPhase next) {
-        // ordinal() can see order of an enum. this just means if the phase is before this phase you cant go that way.
-        // I don't work with enums a lot but i think this is the most concise way to do it?
-        if (next.ordinal() <= phase.ordinal()) {
-            throw new IllegalStateException("Cannot move the hand from " + phase + " back to " + next + ".");
-        }
+    public void transitionTo(RoundPhase next) {
+        // Simply change the RoundPhase.
+        // with the new button update system, the game has a chance to not move too linearly, as a player can stand after hit 1, 2, or more
         this.phase = next;
         
         if (this.phase == RoundPhase.DEALER_TURN) {

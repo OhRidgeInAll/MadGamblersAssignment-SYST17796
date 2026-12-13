@@ -44,7 +44,6 @@ public class GroupOfCards {
     
     // Add a card to the deck
     public void addCard(BlackJackCard card) {
-
         if (card != null && cards.size() < size) {
             cards.add(card);
         }

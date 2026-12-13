@@ -4,6 +4,7 @@ package ca.sheridancollege.project.jframe;
 import ca.sheridancollege.project.BlackJack;
 import ca.sheridancollege.project.Profile;
 import ca.sheridancollege.project.PlayerAction;
+import ca.sheridancollege.project.RoundPhase;
 
 import javax.swing.*;
 import java.awt.*;
@@ -160,22 +161,28 @@ public class BlackJackPanel extends JPanel {
                 output += game.declareWinner();
             }
             
+            else if (!game.dealerShouldHit() && !game.isPlayerTurn()) {
+                output += "\nGAME! ";
+                game.settle();
+                output += game.declareWinner();
+            }
+            
             // If player got a 21!
-            if (game.isNaturalBlackjack(game.getPlayerHand())) {
+            else if (game.isNaturalBlackjack(game.getPlayerHand())) {
                 output += "\nBLACKJACK! ";
                 game.settle();
                 output += game.declareWinner();
             }
             
             // Dealer busts
-            if (game.isDealerBust()) {
+            else if (game.isDealerBust()) {
                 output += "DEALER BUSTS! ";
                 game.settle();
                 output += game.declareWinner();
             }
             
             // Dealer gets 21!
-            if (game.isDealerBlackjack()) {
+            else if (game.isDealerBlackjack()) {
                 output += "YOU LOSE! The HOUSE ALWAYS WINS!";
                 game.settle();
                 output += game.declareWinner();
