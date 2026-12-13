@@ -3,6 +3,7 @@
  */
 package ca.sheridancollege.project;
 
+import ca.sheridancollege.project.jframe.WindowManager;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -17,22 +18,23 @@ import java.util.Scanner;
  *      - declareWinner() win/loss, push, payout
  * Lucas - draw from this class getters for frontend
  *
- * @author Garrett Holland
+ * @author Garrett Holland, Adam Babister, Lucas Brdar, Kelechi Anele
  */
 public class BlackJack extends Game {
 
     public static final int DEALER_STAND_TOTAL = 17;
     public static final int OPENING_HAND_SIZE = 2;
     public static final int BLACKJACK_TOTAL = 21;
+    public Profile player;
 
     private GroupOfCards deck;
     private GroupOfCards playerHand;
     private GroupOfCards dealerHand;
-    private Profile player;
     private RoundPhase phase;
     private PlayerAction lastAction;
     private boolean doubledDown;
     private boolean holeCardHidden;
+    private boolean active = false;
     
     private double wager;
 
@@ -44,6 +46,30 @@ public class BlackJack extends Game {
 
     public RoundPhase getPhase() {
         return phase;
+    }
+    
+    public double getWager() {
+        return this.wager;
+    }
+    
+    public boolean isActive() {
+        return this.active;
+    }
+    
+    public void setActive(boolean activeness) {
+        this.active = activeness;
+    }
+    
+    public void setWager(double newWager) {
+        if (player == null) { throw new IllegalArgumentException("NO PLAYER! (This is a problem)"); }
+        
+        // Maybe temporary code that just throws an exception
+        // if I have time I may do other methods of validation
+        if (newWager <= 0 || newWager > player.getBalance()) {
+            throw new IllegalArgumentException("INVALID WAGER!");
+        }
+        
+        this.wager = newWager;
     }
 
     public Profile getPlayer() {
@@ -84,6 +110,10 @@ public class BlackJack extends Game {
     public boolean isPlayerBust() {
         return playerHand != null && playerHand.isBust();
     }
+    
+    public boolean isDealerBust() {
+        return dealerHand != null && dealerHand.isBust();
+    }
 
     public boolean isPlayerBlackjack() {
         return playerHand != null && isNaturalBlackjack(playerHand);
@@ -107,6 +137,7 @@ public class BlackJack extends Game {
         if (player == null) {
             throw new IllegalArgumentException("A hand needs a seated player.");
         }
+        
         if (isHandInProgress()) {
             throw new IllegalStateException(
                     "The previous hand is still in progress (" + phase + ").");
@@ -176,6 +207,7 @@ public class BlackJack extends Game {
 
     /**
      * The legal actions right now, view drives buttons from here Lucas
+     * (THANK YOU SO MUCH) - Lucas
      */
     public List<PlayerAction> getAvailableActions() {
         if (!isPlayerTurn()) {
@@ -253,91 +285,113 @@ public class BlackJack extends Game {
      */
     @Override
     public void play() {
-        // LUCAS TODO: Implement title screen and inputs and all that such
-         
-        Scanner SCANNER = new Scanner(System.in);
+        WindowManager.changeScene("GAME");
         
-        System.out.println("\nEnter player name: ");
-        String name = SCANNER.nextLine();
-        player = new Profile(name);
+        if (true) { return; } // nuh-uh!
         
-        boolean done = false;
-        while (done != true) {
-            
-            //Getting bets
-            System.out.println("\nCurrent profile balance: " + player.getBalance());
-            System.out.println("Enter wager (as floating point): ");
-            wager = SCANNER.nextDouble();
-            // Dealing and displaying cards
-            startHand(player);
-            
-            // Printing hand 
-            System.out.println("\n\nYour hand:");
-            System.out.println(getPlayerHand().getCards());
-            if (isNaturalBlackjack(getPlayerHand())) {
-                settle();
-                declareWinner();
-            } else {
-            
-                System.out.println("\nDealers hand:");
-                System.out.println(getDealerHand().getCards().get(0));
-                
-                boolean isStanding = false;
-                while ( isStanding == false ) {
-                    if ( playerHand.isBust() || isPlayerBlackjack()) {
-                        isStanding = true;
-                    } else {
-                        // Getting the availble actions a user can make, printing them, 
-                        // getting user input, and executing the choice made
-                        List<PlayerAction> actions = getAvailableActions();
-                        isStanding = getChoiceAndExecute(actions, SCANNER);
-                    }
-                }
-                
-                // Deal remaining dealer cards
-                phase = RoundPhase.DEALER_TURN;
-                System.out.println("Dealer hand before:");
-                System.out.println(getDealerHand().getCards());
-                while (dealerShouldHit()) {
-                    dealerHand.setSize(playerHand.getSize() + 1);
-                    dealerHand.addCard(deck.draw());
-                }
-                System.out.println("\n\nDealer hand after draws:");
-                System.out.println(getDealerHand().getCards());
-                
-                settle();
-                declareWinner();
-            }
-            System.out.println("\nPlay again? (Y/N): ");
-            String yn = SCANNER.nextLine();
-            if ( yn.equals("y") ) {
-                done = false;
-                phase = RoundPhase.TABLE_READY;
-            } else {
-                done = true;
-            }
-        }
-        SCANNER.close();
+//        System.out.println("\nEnter player name: ");
+//        String name = SCANNER.nextLine();
+//        
+//        boolean done = false;
+//        while (done != true) {
+//            
+//            //Getting bets
+//            System.out.println("\nCurrent profile balance: " + player.getBalance());
+//            System.out.println("Enter wager (as floating point): ");
+//            setWager(SCANNER.nextDouble());
+//            // Dealing and displaying cards
+//            startHand(player);
+//            
+//            // Printing hand 
+//            System.out.println("\n\nYour hand:");
+//            System.out.println(getPlayerHand().getCards());
+//            if (isNaturalBlackjack(getPlayerHand())) {
+//                settle();
+//                declareWinner();
+//            } else {
+//            
+//                System.out.println("\nDealers hand:");
+//                System.out.println(getDealerHand().getCards().get(0));
+//                
+//                boolean isStanding = false;
+//                while ( isStanding == false ) {
+//                    if ( playerHand.isBust() || isPlayerBlackjack()) {
+//                        isStanding = true;
+//                    } else {
+//                        // Getting the availble actions a user can make, printing them, 
+//                        // getting user input, and executing the choice made
+//                        List<PlayerAction> actions = getAvailableActions();
+//                        isStanding = getChoiceAndExecute(actions, SCANNER);
+//                    }
+//                }
+//                
+//                // Deal remaining dealer cards
+//                playDealersTurn();
+////                phase = RoundPhase.DEALER_TURN;
+////                System.out.println("Dealer hand before:");
+////                System.out.println(getDealerHand().getCards());
+////                while (dealerShouldHit()) {
+////                    dealerHand.setSize(playerHand.getSize() + 1);
+////                    dealerHand.addCard(deck.draw());
+////                }
+////                System.out.println("\n\nDealer hand after draws:");
+////                System.out.println(getDealerHand().getCards());
+////                
+////                settle();
+////                declareWinner();
+//            }
+//            System.out.println("\nPlay again? (Y/N): ");
+//            String yn = SCANNER.nextLine();
+//            if ( yn.equals("y") ) {
+//                done = false;
+//                phase = RoundPhase.TABLE_READY;
+//            } else {
+//                done = true;
+//            }
+//        }
+//        SCANNER.close();
     }
 
-
+    // To make UI-Integration easier, I have separated the dealers turn from the overall
+    // play method.
+    public void playDealersTurn() {
+        holeCardHidden = false;
+        
+        int antiStall = 0;
+        
+        while (dealerShouldHit()) {
+            dealerHand.setSize(playerHand.getSize() + 1);
+            dealerHand.addCard(deck.draw());
+            
+            antiStall++;
+            if (antiStall > 30) {
+                // This shouldn't be possible.
+                throw new IllegalStateException("The Dealer has nothing to choose from?");
+            }
+        }
+        
+        settle();
+        declareWinner();
+        
+    }
+    
+    // Making it return String may seem strange but it is for the display "console"
+    // for the UI.
     @Override
-    public void declareWinner() {
+    public String declareWinner() {
+        setActive(false);
+        transitionTo(RoundPhase.ROUND_OVER);
+
         if ( playerHand.isBust()) {
             player.setBalance(player.getBalance() - wager);
-            System.out.println("The dealer wins!\nLost: " + wager
-                    + "\nNew total: " + player.getBalance());
+            return ("The dealer wins!\nLost: " + wager + "\nNew total: " + player.getBalance());
         }
-        else if ( isPlayerBlackjack() ||
-             dealerHand.getTotal() < playerHand.getTotal() 
-            ){
+        else if ( isPlayerBlackjack() || dealerHand.getTotal() < playerHand.getTotal()) {
             player.setBalance(player.getBalance() + wager);
-            System.out.println("The player wins!\nWon " + wager 
-                    + "\nNew total: " + player.getBalance());
+            return ("The player wins!\nWon " + wager + "\nNew total: " + player.getBalance());
         } else {
             player.setBalance(player.getBalance() - wager);
-            System.out.println("The dealer wins!\nLost: " + wager
-                    + "\nNew total: " + player.getBalance()); 
+            return ("The dealer wins!\nLost: " + wager + "\nNew total: " + player.getBalance()); 
         } 
     }
 
@@ -347,20 +401,19 @@ public class BlackJack extends Game {
                 && playerHand.getCards().size() == OPENING_HAND_SIZE;
     }
 
-    private void settle() {
+    public void settle() {
         holeCardHidden = false;
-        transitionTo(RoundPhase.SETTLING);
+//        transitionTo(RoundPhase.SETTLING);
     }
 
-    private static boolean isNaturalBlackjack(GroupOfCards hand) {
+    public static boolean isNaturalBlackjack(GroupOfCards hand) {
         return hand.getTotal() == BLACKJACK_TOTAL
                 && hand.getCards().size() == OPENING_HAND_SIZE;
     }
 
     private void requirePlayerTurn() {
         if (!isPlayerTurn()) {
-            throw new IllegalStateException(
-                    "The player cannot act during " + phase + ".");
+            throw new IllegalStateException("The player cannot act during " + phase + ".");
         }
     }
 
@@ -369,10 +422,13 @@ public class BlackJack extends Game {
         // ordinal() can see order of an enum. this just means if the phase is before this phase you cant go that way.
         // I don't work with enums a lot but i think this is the most concise way to do it?
         if (next.ordinal() <= phase.ordinal()) {
-            throw new IllegalStateException(
-                    "Cannot move the hand from " + phase + " back to " + next + ".");
+            throw new IllegalStateException("Cannot move the hand from " + phase + " back to " + next + ".");
         }
         this.phase = next;
+        
+        if (this.phase == RoundPhase.DEALER_TURN) {
+            this.playDealersTurn();
+        }
     }
 
 }//end class

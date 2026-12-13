@@ -19,14 +19,12 @@ public enum RoundPhase {
 
     DEALER_TURN,
 
-    SETTLING,
-
     ROUND_OVER;
 
 
     //This just means there's no more cards to be played from anyone
     public boolean isTerminal() {
-        return this == SETTLING || this == ROUND_OVER;
+        return this == ROUND_OVER;
     }
 
     public boolean isPlayerTurn() {

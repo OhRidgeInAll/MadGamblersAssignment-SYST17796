@@ -21,15 +21,17 @@ import jdk.dynalink.Operation;
 public class Button extends JComponent implements MouseListener {
     
     // Test Logging for me :)
-    private static final Boolean DEBUG_LOGGING = true;
+    private static final Boolean DEBUG_LOGGING = false;
     
-    Runnable onClickOperation;
-    String displayText;
-    int width;
-    int height;
-    int x;
-    int y;
-    Color color;
+    private Runnable onClickOperation;
+    private String displayText;
+    private int width;
+    private int height;
+    private int x;
+    private int y;
+    private Color color;
+    private boolean enabled = true;
+    
     
     public Button(int width, int height, int x, int y, String text, Color color, Runnable onClickOperation) {
         this.onClickOperation = onClickOperation;
@@ -50,10 +52,9 @@ public class Button extends JComponent implements MouseListener {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        FontMetrics fm = g.getFontMetrics();
-
+        
         // BG
-        g.setColor(color);
+        g.setColor(enabled ? color : Color.GRAY);
         g.fillRect(0, 0, getWidth(), getHeight());
 
         g.setColor(Color.BLACK);
@@ -63,6 +64,8 @@ public class Button extends JComponent implements MouseListener {
         g.setColor(Color.BLACK);
 
         Font font = FontManager.FONTS.get(0).deriveFont(18f);
+        FontMetrics fm = g.getFontMetrics();
+
         g.setFont(font);
 
         int textX = (getWidth() - fm.stringWidth(displayText)) / 2;
@@ -71,10 +74,21 @@ public class Button extends JComponent implements MouseListener {
         g.drawString(displayText, textX, textY);
     }
     
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+        repaint();
+    }
+
+    public boolean isEnabled() {
+        return this.enabled;
+    }
+
     @Override
     public void mouseClicked(MouseEvent e) {
-        onClickOperation.run();
-        if (DEBUG_LOGGING) { System.out.println("Button Click Recognized"); }
+        if (isEnabled()) {
+            onClickOperation.run();
+            if (DEBUG_LOGGING) { System.out.println("Button Click Recognized"); }
+        }
     }
     
 //    // Returns whether or not the mouse is actually over the button or not.

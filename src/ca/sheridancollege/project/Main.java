@@ -13,14 +13,15 @@ import ca.sheridancollege.project.jframe.WindowManager;
  */
 public class Main {
 
-    private static final Scanner SCANNER = new Scanner(System.in);
+//    private static final Scanner SCANNER = new Scanner(System.in);
 
     public static void main(String[] args) {
         
-        BlackJack bj = new BlackJack();
-        bj.play();
+        // **Below code is handled by the start button in the main menu.**
+//        BlackJack bj = new BlackJack();
+//        bj.play();
         
-        WindowManager.getInstance().openWindow(); // temp test code
+        WindowManager.getInstance().startWindowManager();
 
 //        boolean playAgain = true;
 //

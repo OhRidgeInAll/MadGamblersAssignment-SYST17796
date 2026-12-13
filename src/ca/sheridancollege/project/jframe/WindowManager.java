@@ -1,4 +1,5 @@
 package ca.sheridancollege.project.jframe;
+import ca.sheridancollege.project.BlackJack;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -22,7 +23,7 @@ public class WindowManager {
         return instance;
     }
 
-    public void openWindow() {
+    public void startWindowManager() {
         changeWindowTitle("Mad Blackjack");
         window.setSize(480, 360);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -66,13 +67,18 @@ public class WindowManager {
     
     // Going to the main menu
     private static void setupMainMenu() {
+        Graphics g = window.getGraphics();
         JPanel mainPane = new JPanel();
         mainPane.setLayout(null);
 
+        // Button
         Button startButton = new Button(
             120, 50, 120, 80, "Start", Color.GREEN,
             () -> {
-                System.out.println("Start-Test");
+                clearWindow();
+                
+                BlackJack bj = new BlackJack();
+                bj.play();
             }
         );
 
@@ -95,19 +101,18 @@ public class WindowManager {
     
     // Wipes everything from the screen.
     public static void clearWindow() {
-        window.getContentPane().removeAll();
+        window.setContentPane(new JPanel());
         window.revalidate();
         window.repaint();
     }
     
     // Starting the main game
     private static void setupGameScreen() {
-        JPanel gamePane = new JPanel();
-        gamePane.setLayout(null);
-        
-        // ...
-        
-        window.setContentPane(gamePane);
+        // Since the Black Jack Panel is huge I've separated it into its own class.
+        // for smaller "scenes" like the main menu it's probably better to just keep it to the method.
+        BlackJackPanel gamePanel = new BlackJackPanel();
+
+        window.setContentPane(gamePanel);
 
         window.revalidate();
         window.repaint();

@@ -54,7 +54,8 @@ public abstract class Game {
 
     /**
      * When the game is over, use this method to declare and display a winning player.
+     * The string will return the text saying who won in the process.
      */
-    public abstract void declareWinner();
+    public abstract String declareWinner();
 
 }//end class
